@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>We have a surprise for you...</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #fce4ec; 
+            margin: 0;
+            padding: 30px 20px;
+            text-align: center;
+        }
+        h1 { color: #5c4033; }
+        p { color: #555; margin-bottom: 30px; }
+        
+        #puzzle-container {
+            position: relative;
+            width: 360px; /* 3 columns * 120px */
+            height: 360px; /* 3 rows * 120px */
+            border: 5px solid #fff;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            background-color: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .puzzle-piece {
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            /* YOU MUST CHANGE THIS URL TO YOUR IMAGE FILENAME OR HOSTED LINK */
+            background-image: url('IMG_8389.jpg'); 
+            background-size: 360px 360px; 
+            /* The transition handles the smooth gliding animation */
+            transition: all 1.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+            border: 1px solid rgba(255,255,255,0.2);
+            box-sizing: border-box;
+            border-radius: 4px;
+        }
+        
+        #message {
+            display: none;
+            margin-top: 40px;
+            font-size: 2.5em;
+            color: #d81b60;
+            font-weight: bold;
+            animation: popIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Putting the pieces together...</h1>
+    <p>Wait for it...</p>
+
+    <div id="puzzle-container"></div>
+    
+    <div id="message">Surprise! We are becoming Grandparents! 🎉👶</div>
+
+    <script>
+        const container = document.getElementById('puzzle-container');
+        const message = document.getElementById('message');
+        const gridSize = 3; 
+        const pieceSize = 120;
+        let pieces = [];
+
+        function initPuzzle() {
+            // Calculate the correct grid coordinates
+            let positions = [];
+            for (let i = 0; i < gridSize * gridSize; i++) {
+                positions.push({
+                    x: (i % gridSize) * pieceSize,
+                    y: Math.floor(i / gridSize) * pieceSize
+                });
+            }
+            
+            // Create a shuffled copy of the coordinates for the starting state
+            let shuffledPositions = [...positions].sort(() => Math.random() - 0.5);
+
+            for (let i = 0; i < gridSize * gridSize; i++) {
+                const piece = document.createElement('div');
+                piece.classList.add('puzzle-piece');
+                
+                const correctX = positions[i].x;
+                const correctY = positions[i].y;
+
+                // Set the background to show the correct part of the photo
+                piece.style.backgroundPosition = `-${correctX}px -${correctY}px`;
+
+                // Start the piece at a randomized grid position
+                piece.style.left = `${shuffledPositions[i].x}px`;
+                piece.style.top = `${shuffledPositions[i].y}px`;
+
+                // Store the final destination coordinates in data attributes
+                piece.dataset.correctLeft = correctX;
+                piece.dataset.correctTop = correctY;
+
+                container.appendChild(piece);
+                pieces.push(piece);
+            }
+
+            // Wait 3 seconds, then trigger the solve animation
+            setTimeout(solvePuzzle, 3000);
+        }
+
+        function solvePuzzle() {
+            // Move all pieces to their correct coordinates
+            pieces.forEach((piece) => {
+                piece.style.left = `${piece.dataset.correctLeft}px`;
+                piece.style.top = `${piece.dataset.correctTop}px`;
+                piece.style.border = 'none'; // Remove borders for a seamless photo
+            });
+
+            // Wait for the 1.5s CSS transition to finish, then show the message
+            setTimeout(() => {
+                message.style.display = 'block';
+                container.style.borderColor = '#d81b60'; 
+                document.querySelector('h1').innerText = "The picture is complete!";
+                document.querySelector('p').style.display = 'none';
+            }, 1600);
+        }
+
+        // Start the process when the page loads
+        initPuzzle();
+    </script>
+</body>
+</html>
